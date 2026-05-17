@@ -3,6 +3,7 @@ build/
 
 # Compiled binaries
 app
+main
 a.out
 *.exe
 
