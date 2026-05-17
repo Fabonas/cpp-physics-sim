@@ -1,4 +1,5 @@
 #include <cmath>
+#include <memory>
 
 #include "object.h"
 
@@ -22,6 +23,11 @@ double Object::getMass() const { return mass; }
 Vec2   Object::getPosition() const { return position; }
 Vec2   Object::getVelocity() const { return velocity; }
 Vec2   Object::getAcceleration() const { return acceleration; }
+
+void Object::setMass( double mass ) { this->mass = mass; }
+void Object::setPosition( Vec2 pos ) { this->position = pos; }
+void Object::setVelocity( Vec2 vel ) { this->velocity = vel; }
+void Object::setAcceleration( Vec2 acc ) { this->acceleration = acc; }
 
 double Object::distanceTo( const Object& other ) const {
     Vec2 d = displacementTo( other );
