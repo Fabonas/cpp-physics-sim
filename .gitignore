@@ -1,0 +1,19 @@
+# Build directory (contains machine-specific absolute paths)
+build/
+
+# Compiled binaries
+app
+a.out
+*.exe
+
+# Object files
+*.o
+*.obj
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
