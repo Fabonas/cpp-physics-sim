@@ -11,11 +11,9 @@ void Vec2::set( double x, double y ) {
 }
 
 Vec2 Vec2::operator+( const Vec2& other ) const { return Vec2( x + other.x, y + other.y ); }
-
 Vec2 Vec2::operator-( const Vec2& other ) const { return Vec2( x - other.x, y - other.y ); }
-
 Vec2 Vec2::operator/( double scalar ) const { return Vec2( x / scalar, y / scalar ); }
 
-Vec2 operator*( double scalar, const Vec2& vec ) { return vec * scalar; }
-
 Vec2 Vec2::operator*( double scalar ) const { return Vec2( x * scalar, y * scalar ); }
+
+Vec2 Vec2::zero() { return Vec2( 0, 0 ); }

@@ -1,80 +1,51 @@
 #include <raylib.h>
 
-#include <cmath>
 #include <iostream>
-#include <vector>
+#include <memory>
+#include <random>
 
 #include "object.h"
+#include "physicsengine.h"
 #include "vec2.h"
 
-class PhysicsEngine {
-   public:
-    virtual ~PhysicsEngine()                                = default;
-    virtual void compute( std::vector<Object>&, double dt ) = 0;
-};
-
-class NewtonianEngine : public PhysicsEngine {
-   public:
-    void compute( std::vector<Object>&, double dt );
-};
-
-class Simulation {
-    std::vector<Object*> bodies;
-    float                dt;
-
-   public:
-    void addBody( Object* obj ) { bodies.push_back( obj ); };
-    void setDt( float dt ) { this->dt = dt; }
-
-    void updateSim() {
-        for ( unsigned long i = 0; i < bodies.size(); i++ ) {
-            auto p1 = bodies[i]->getPosition();
-            for ( unsigned long j = 0; j < bodies.size(); j++ ) {
-                if ( j != i ) {
-                    Vec2   p2 = bodies[j]->getPosition();
-                    double m2 = bodies[j]->getMass();
-
-                    Vec2   r      = p2 - p1;
-                    double mag_sq = r.getX() * r.getX() + r.getY() * r.getY();
-                    double mag    = std::sqrt( mag_sq );
-                    Vec2   a1     = r * ( m2 / ( mag_sq * mag ) );
-
-                    bodies[i]->setAcceleration( bodies[i]->getAcceleration() + a1 );
-                }
-            }
-        }
-
-        for ( Object* obj : bodies ) {
-            updateObject( obj, dt );
-        }
-    }
-
-   private:
-    void updateObject( Object* obj, float dt ) {
-        Vec2 d_pos = obj->getVelocity() * dt;
-        Vec2 d_vel = obj->getAcceleration() * dt;
-
-        obj->setVelocity( obj->getVelocity() + d_vel );
-        obj->setPosition( obj->getPosition() + d_pos );
-
-        obj->setAcceleration( Vec2( 0, 0 ) );
-    }
-};
-
 int main() {
-    Object obj1( 10.0, Vec2( 10.0, 10.0 ), Vec2(), Vec2() );
-    Object obj2( 20.0, Vec2( 20.0, 50.0 ), Vec2(), Vec2() );
+    int width  = 1920;
+    int height = 1080;
 
     Simulation sim;
-    sim.addBody( &obj1 );
-    sim.addBody( &obj2 );
-    sim.setDt( 0.001 );
+    sim.setDt( 0.01f );
 
-    while ( true ) {
-        sim.updateSim();
-        std::cout << obj1.getPosition().getX() << ' ' << obj1.getPosition().getY() << '\n';
-        std::cout << obj2.getPosition().getX() << ' ' << obj2.getPosition().getY() << '\n';
-        std::cin.ignore();
+    sim.setEngine( std::make_unique<NewtonianEngine>() );
+
+    std::random_device              rd;
+    std::mt19937                    gen( rd() );
+    std::uniform_int_distribution<> dist_x( 0, width - 1 );
+    std::uniform_int_distribution<> dist_y( 0, height - 1 );
+
+    for ( int i = 0; i < 100; ++i ) {
+        double rand_x = dist_x( gen );
+        double rand_y = dist_y( gen );
+
+        std::cout << rand_x << '\n';
+        std::cout << rand_y << '\n';
+
+        sim.addBody( Object( 35, Vec2( rand_x, rand_y ), Vec2::zero(), Vec2::zero() ) );
+    }
+
+    InitWindow( width, height, "Simulation" );
+    SetTargetFPS( 60 );
+
+    while ( !WindowShouldClose() ) {
+        sim.runSim();
+
+        BeginDrawing();
+        ClearBackground( BLACK );
+
+        for ( const auto& body : sim.getBodies() ) {
+            DrawCircle( int( body.getPosition().getX() ), static_cast<int>( body.getPosition().getY() ), 10.0f, WHITE );
+        }
+
+        EndDrawing();
     }
 
     return 0;
