@@ -13,7 +13,7 @@ class PhysicsEngine {
 };
 
 class NewtonianEngine : public PhysicsEngine {
-    double min_dist = 5;
+    static constexpr double min_dist = 5.0;
 
    public:
     void compute( std::vector<Object>& bodies, float dt ) override;
@@ -30,12 +30,6 @@ class Simulation {
 
    public:
     Simulation() = default;
-
-    // Simulation( const Simulation& )            = delete;
-    // Simulation& operator=( const Simulation& ) = delete;
-
-    // Simulation( Simulation&& )            = default;
-    // Simulation& operator=( Simulation&& ) = default;
 
     const std::vector<Object>& getBodies() const;
 

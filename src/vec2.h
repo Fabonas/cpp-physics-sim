@@ -12,8 +12,7 @@ class Vec2 {
     double getX() const;
     double getY() const;
 
-    void        set( double x, double y );
-    static Vec2 zero();
+    static Vec2 zero() { return Vec2( 0, 0 ); }
 
     Vec2 operator+( const Vec2& other ) const;
     Vec2 operator-( const Vec2& other ) const;

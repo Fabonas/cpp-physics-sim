@@ -1,16 +1,14 @@
 #include <cmath>
-#include <vector>
 
 #include "object.h"
 #include "physicsengine.h"
-#include "vec2.h"
 
 void Simulation::setEngine( std::unique_ptr<PhysicsEngine> engine ) { this->engine = std::move( engine ); }
 
 void Simulation::addBody( const Object& obj ) { bodies.push_back( obj ); }
 
 void  Simulation::setDt( float dt ) { this->dt = dt; }
-float Simulation::getDt() const { return this->dt; }
+float Simulation::getDt() const { return dt; }
 
 const std::vector<Object>& Simulation::getBodies() const { return bodies; }
 
@@ -37,7 +35,8 @@ void NewtonianEngine::compute( std::vector<Object>& bodies, float dt ) {
                 continue;
             }
 
-            double scale = 1000.0 / ( mag_sq * mag );
+            constexpr double gravity_constant = 1000.0;
+            double           scale            = gravity_constant / ( mag_sq * mag );
 
             bodies[i].setAcceleration( bodies[i].getAcceleration() + r * ( m2 * scale ) );
 
@@ -51,11 +50,7 @@ void NewtonianEngine::compute( std::vector<Object>& bodies, float dt ) {
 }
 
 void NewtonianEngine::updateObject( Object& obj, float dt ) {
-    Vec2 d_vel = obj.getAcceleration() * dt;
-    obj.setVelocity( obj.getVelocity() + d_vel );
-
-    Vec2 d_pos = obj.getVelocity() * dt;
-    obj.setPosition( obj.getPosition() + d_pos );
-
+    obj.setVelocity( obj.getVelocity() + obj.getAcceleration() * dt );
+    obj.setPosition( obj.getPosition() + obj.getVelocity() * dt );
     obj.setAcceleration( Vec2::zero() );
 }
